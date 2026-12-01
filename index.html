@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4K Streaming Bitrate Calculator: HD, Full HD and 4K on Multiple Screens</title>
+<meta name="description" content="Free bitrate calculator: enter your measured speed, connection type and number of screens to see if HD, Full HD or 4K streams will play smoothly.">
+<link rel="canonical" href="https://barylamin.github.io/4k-streaming-setup-guide/">
+<style>
+:root{--ink:#16181d;--muted:#5a606c;--line:#dfe1e6;--accent:#1f5fd6;--bg:#fafafa}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:32px 20px 56px}h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 10px}
+.lead{color:var(--muted);max-width:680px;margin:0 0 28px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;font:inherit;padding:11px;border:1px solid #c5c9d2;border-radius:8px;background:#fff}
+button{margin-top:20px;width:100%;padding:12px;font:600 15px system-ui;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #9cc0ff;outline-offset:2px}
+.verdict{font-size:22px;font-weight:700;margin:6px 0 10px}.meter{height:10px;background:#e8ecf4;border-radius:10px;overflow:hidden}.meter span{display:block;height:100%;background:var(--accent)}
+.m{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.m div{background:#f3f5f9;border-radius:10px;padding:12px}.m b{display:block;font-size:22px}.m span{font-size:12px;color:var(--muted)}
+.tip{border-left:3px solid var(--accent);background:#f2f6fe;padding:12px 14px;font-size:14px}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:8px;text-align:left}th{background:#f0f1f4}
+section.info{margin-top:32px}footer{margin-top:40px;font-size:13px;color:var(--muted)}footer a{color:var(--accent)}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>4K streaming bitrate calculator</h1>
+<p class="lead">Enter the speed you measured on your TV or streaming device. The calculator applies a safety margin for your connection type and tells you if HD, Full HD or 4K fits the number of screens you use. Everything runs in your browser.</p>
+<div class="grid">
+<form class="card" id="f">
+<label for="speed">Measured download speed (Mbps)</label><input id="speed" type="number" min="0.1" max="10000" step="0.1" value="100" required>
+<label for="conn">Connection</label><select id="conn"><option value="0.95">Ethernet cable</option><option value="0.8" selected>Wi-Fi 5 / 6 GHz</option><option value="0.52">Wi-Fi 2.4 GHz</option></select>
+<label for="screens">Screens at the same time</label><select id="screens"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<label for="q">Picture quality</label><select id="q"><option value="25">4K UHD (25 Mbps per stream)</option><option value="10">Full HD (10 Mbps per stream)</option><option value="5">HD (5 Mbps per stream)</option></select>
+<button type="submit">Calculate</button>
+</form>
+<section class="card" aria-live="polite">
+<div class="verdict" id="v">—</div>
+<div class="meter" aria-hidden="true"><span id="bar" style="width:0"></span></div>
+<div class="m"><div><b id="eff">—</b><span>Mbps after margin</span></div><div><b id="req">—</b><span>Mbps needed</span></div><div><b id="spare">—</b><span>Mbps to spare</span></div><div><b id="cap">—</b><span>Screens this budget allows</span></div></div>
+<p class="tip" id="tip"></p>
+</section>
+</div>
+<section class="info">
+<h2>Planning values</h2>
+<table><thead><tr><th>Quality</th><th>Per stream</th><th>2 screens</th><th>3 screens</th></tr></thead>
+<tbody><tr><td>HD 720p</td><td>5 Mbps</td><td>10 Mbps</td><td>15 Mbps</td></tr><tr><td>Full HD 1080p</td><td>10 Mbps</td><td>20 Mbps</td><td>30 Mbps</td></tr><tr><td>4K UHD</td><td>25 Mbps</td><td>50 Mbps</td><td>75 Mbps</td></tr></tbody></table>
+<p>Connection margins are planning assumptions: 95% for Ethernet, 80% for 5/6 GHz Wi-Fi and 52% for 2.4 GHz Wi-Fi. A speed test run on the TV already includes real Wi-Fi losses, so treat the result as a conservative estimate, not a guarantee.</p>
+<h2>Why a fast plan can still buffer</h2>
+<p>Streams need steady bandwidth for hours, not a short burst. Wi-Fi interference, evening congestion, background downloads and devices without hardware HEVC decoding cause most buffering. Wire the main TV, keep the router in the open and test at the time you usually watch.</p>
+</section>
+<footer>Region-specific versions with local provider notes: <a href="https://tiviplay.pro/4k-streaming-check/">TiviPlay 4K streaming check (Canada)</a> · <a href="https://iptvnetherlands.si/4k-streaming-check/">4K streaming check (Nederland)</a>. MIT licensed.</footer>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id),f=$('f');function run(){if(!f.reportValidity())return;const s=+$('speed').value,c=+$('conn').value,n=+$('screens').value,p=+$('q').value,eff=s*c,req=n*p,r=eff/req,sp=eff-req;
+$('v').textContent=r>=1.5?'Plenty of room':r>=1?'Enough, with a small reserve':'More bandwidth needed';$('eff').textContent=eff.toFixed(1);$('req').textContent=req;$('spare').textContent=(sp>=0?'+':'')+sp.toFixed(1);$('cap').textContent=Math.floor(eff/p);$('bar').style.width=Math.min(100,r/1.5*100)+'%';
+$('tip').textContent=c<0.8?'2.4 GHz Wi-Fi loses a lot of capacity. Try 5 GHz or an Ethernet cable.':r<1?'Lower the quality or the number of screens, or wire the main TV.':r<1.5?'Pause big downloads while watching and test in the evening.':'You have headroom. If it still buffers, check the device and app.';}
+f.addEventListener('submit',e=>{e.preventDefault();run()});f.addEventListener('change',run);run();})();
+</script>
+</body>
+</html>
